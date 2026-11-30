@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>ลงทุนหุ้นสหรัฐ แนวรับ แนวต้าน และ Stage Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared.css">
+<style>
+.hero{padding:6px 0 14px}.hero h1{font-size:26px}.hero p{color:var(--muted);margin:0}
+.pipe{background:#0a0f19;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.pipe .hd{display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.1em;color:var(--muted)}
+.pipe .hd i{color:var(--up);font-style:normal}
+.pg{display:grid;grid-template-columns:1fr 1.05fr 1fr;grid-template-rows:auto auto;gap:12px;padding:16px;align-items:center}
+.pb{background:#101a30;border:1px solid #223559;border-radius:14px;padding:14px 8px;text-align:center;font-weight:600;position:relative;overflow:hidden;min-height:70px;display:grid;align-content:center}
+.pb small{display:block;color:var(--muted);font-weight:500;font-size:12px}.pb b{font-size:20px}
+.pb i{position:absolute;left:0;bottom:0;height:3px;background:#2f6fe4}
+.pf{grid-column:2;grid-row:1 / span 2;background:#0e2a22;border:2px solid var(--up);border-radius:16px;padding:14px 6px;text-align:center;cursor:pointer;color:var(--text);font-weight:600;box-shadow:0 0 24px rgba(52,211,153,.25)}
+.pf b{display:block;font-size:40px;color:var(--up);line-height:1.1}.pf small{color:var(--up);font-weight:600}
+.pipe .ft{padding:12px 16px;border-top:1px solid var(--line);font:13px ui-monospace,Menlo,monospace;color:var(--muted)}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin:18px 0 12px}
+.tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:12px 4px;color:var(--muted);font-weight:600;cursor:pointer;margin-bottom:-1px}
+.tabs button[aria-pressed="true"]{color:var(--text);border-color:var(--text)}
+.it{display:flex;align-items:center;gap:14px;border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:14px;margin-bottom:10px;text-decoration:none;color:var(--text)}
+.it .rk{width:20px;text-align:center;font-weight:700;color:var(--muted)}.it:first-child .rk{color:var(--gold)}
+.it .bd{min-width:0;flex:1}.it .bd b{display:block;font-size:18px}.it .bd .bg{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.it .pr{margin-left:auto;text-align:right;font-weight:600}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.links a{display:block;text-decoration:none;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;font-weight:600}.links small{display:block;color:var(--muted);font-weight:400}
+</style>
+</head>
+<body>
+<div class="bar"><div><small>LONG-TERM INVESTING</small><b>ลงทุนหุ้นสหรัฐอย่างมีหลักการ</b></div></div>
+<main class="wrap">
+  <div class="hero"><h1>แนวรับ แนวต้าน และ Stage Analysis</h1><p>ดูว่าหุ้นอยู่ช่วงไหนของวัฏจักร พร้อมแนวรับ-แนวต้านและ Fibonacci</p></div>
+  <div class="sw" id="search"></div>
+
+  <div class="card" style="padding:14px 14px 4px"><h2>⭐ หุ้นที่เพิ่งเข้า Stage 2 และธุรกิจคุณภาพสูง</h2>
+    <div class="pipe"><div class="hd"><span><i>●</i> STAGE PIPELINE · LIVE</span><span id="pst">…</span></div><div class="pg" id="pg"></div><div class="ft" id="pft">› loading…</div></div>
+    <div id="found" style="margin-top:12px"></div></div>
+
+  <div class="tabs" id="tabs"><button data-t="up" aria-pressed="true">แนวโน้มขาขึ้น</button><button data-t="watch" aria-pressed="false">รายการที่ติดตาม</button><button data-t="down" aria-pressed="false">แนวโน้มขาลง</button></div>
+  <p class="sub" id="tdesc"></p><div id="list"></div>
+
+  <div class="links"><a href="/market">ภาพรวมตลาด<small>Stage ทั้งตลาด กลุ่มแรง/อ่อน P/E</small></a><a href="/chart">วิเคราะห์กราฟหุ้น<small>EMA, เครื่องมือวาด, ข่าว, งบ</small></a></div>
+  <p class="note">คัดจากหุ้นใหญ่ 40 ตัวที่ระบบติดตาม ข้อมูลล่าช้าได้ ไม่ใช่คำแนะนำการลงทุน</p>
+</main>
+<script src="/ta.js"></script>
+<script src="/shared.js"></script>
+<script>
+(() => {
+  const { $, esc, num, pct, api, sk, stageBadge, ratingBadge, logo } = K;
+  const lv = (s) => `/levels?symbol=${encodeURIComponent(s)}&tab=stage`;
+  const st = { tab: 'up', stocks: null, val: null, watch: null };
+  K.attachSearch($('search'), (s) => { location.href = lv(s); });
+
+  const item = (x, i) => `<a class="it" href="${lv(x.symbol)}"><span class="rk">${i + 1}</span>${logo(x.symbol)}<div class="bd"><b>${esc(x.symbol)}</b><div class="bg">${ratingBadge(x.rating)}${stageBadge(x.stage, x.days)} ${x.ext ? '⚠️' : '✅'}</div></div><div class="pr">$${num(x.price)}<small style="display:block;color:var(--muted);font-weight:400">${esc(x.name !== x.symbol ? x.name : '')}</small></div></a>`;
+
+  function pipeline() {
+    const it = st.stocks, all = it.length, s2 = it.filter((x) => x.stage === 2), n14 = s2.filter((x) => x.days <= 14);
+    const vmap = st.val ? new Map(st.val.map((v) => [v.symbol, v])) : null;
+    const found = vmap ? n14.filter((x) => (vmap.get(x.symbol) || {}).quality >= 75) : n14;
+    const box = (t, n, w) => `<div class="pb"><small>${t}</small><b>${n == null ? '–' : n}</b><i style="width:${Math.min(100, w)}%"></i></div>`;
+    $('pg').innerHTML = box('ทั้งหมด', all, 100) + `<button class="pf" id="pfb"><small>หุ้นที่เจอ</small><b>${found.length}</b><small>คลิกเข้าไปดู →</small></button>` + box('ใหม่ ≤ 14 วัน', n14.length, n14.length / all * 100)
+      + box('Stage 2', s2.length, s2.length / all * 100) + box('คุณภาพ ≥ 75%', vmap ? found.length : null, found.length / all * 100);
+    $('pst').textContent = `4 steps · ${found.length} found`; $('pft').textContent = `› done · ${found.length} found — click to open`;
+    const fl = found.length ? found : [];
+    $('found').innerHTML = fl.length ? fl.map(item).join('') : `<p class="sub" style="margin:0 0 10px">วันนี้ยังไม่มีหุ้นที่ผ่านทุกเงื่อนไข${s2.length ? ' · ใกล้เคียง: Stage 2 ที่เข้ามาไม่เกิน 30 วัน' : ''}</p>${s2.filter((x) => x.days <= 30).sort((a, b) => a.days - b.days).slice(0, 5).map(item).join('')}`;
+    $('pfb').onclick = () => $('found').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  async function list() {
+    const L = $('list'), D = { up: 'Stage 2 และ Strong Bullish เรียงจากเพิ่งเข้า Stage 2 ล่าสุด', watch: 'หุ้นที่คุณติดตาม (เพิ่ม/ลบได้ที่หน้ากราฟหุ้นด้วยปุ่มดาว)', down: 'Stage 4 และ Bearish เรียงจากเพิ่งเข้า Stage 4 ล่าสุด' };
+    $('tdesc').textContent = D[st.tab]; document.querySelectorAll('#tabs button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === st.tab));
+    if (st.tab === 'watch') {
+      L.innerHTML = `<div class="card">${sk(5, 22)}</div>`;
+      try { if (!st.watch) st.watch = (await api('market?group=custom&symbols=' + encodeURIComponent(K.loadList().join(',')))).items; L.innerHTML = st.watch.map(item).join('') || '<div class="msg">ยังไม่มีหุ้นที่ติดตาม</div>'; }
+      catch (e) { L.innerHTML = `<div class="msg">${esc(e.message)}</div>`; }
+      return;
+    }
+    if (!st.stocks) return;
+    const up = st.tab === 'up', pick = st.stocks.filter((x) => up ? (x.stage === 2 && (x.rating === 'Strong Bullish' || x.rating === 'Bullish')) : (x.stage === 4 && (x.rating === 'Strong Bearish' || x.rating === 'Bearish')));
+    L.innerHTML = pick.sort((a, b) => a.days - b.days).slice(0, 10).map(item).join('') || '<div class="msg">ไม่มีหุ้นในกลุ่มนี้</div>';
+  }
+  $('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { st.tab = b.dataset.t; list(); } });
+
+  $('pg').innerHTML = [1, 2, 3, 4].map(() => '<div class="pb"><span class="sk" style="height:18px;width:70%;margin:auto"></span></div>').join('');
+  $('list').innerHTML = `<div class="card">${sk(5, 22)}</div>`;
+  (async () => {
+    try {
+      st.stocks = (await api('market?group=stocks')).items;
+      try { st.val = (await api('valuation')).items; } catch (e) { st.val = null; }
+      pipeline(); list();
+    } catch (e) { $('pg').innerHTML = ''; $('pft').textContent = '› error'; $('found').innerHTML = `<div class="msg">โหลดข้อมูลไม่สำเร็จ: ${esc(e.message)}<br><button onclick="location.reload()">ลองใหม่</button></div>`; $('list').innerHTML = ''; }
+  })();
+})();
+</script>
+<script src="/nav.js" data-active="home"></script>
+</body>
+</html>
